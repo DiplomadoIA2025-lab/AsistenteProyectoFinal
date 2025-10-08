@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Asistente de Proyecto Final - Talento Tech - MINTIC - 2025</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.0.5/purify.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #0D1117;
+            color: #C9D1D9;
+        }
+        .step-container {
+            display: none;
+        }
+        .step-container.active {
+            display: block;
+        }
+        .glass-card {
+            background: rgba(22, 27, 34, 0.6);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(48, 54, 61, 0.5);
+        }
+        .btn-primary {
+            background-color: #238636;
+            transition: background-color 0.3s ease;
+        }
+        .btn-primary:hover {
+            background-color: #2EA043;
+        }
+        .btn-secondary {
+            background-color: #30363D;
+            border: 1px solid #484F58;
+            transition: background-color 0.3s ease, border-color 0.3s ease;
+        }
+        .btn-secondary:hover {
+            background-color: #484F58;
+            border-color: #6E7681;
+        }
+        .input-field {
+            background-color: #0D1117;
+            border: 1px solid #30363D;
+            color: #C9D1D9;
+        }
+        .input-field:focus {
+            outline: none;
+            border-color: #238636;
+            box-shadow: 0 0 0 3px rgba(35, 134, 54, 0.3);
+        }
+        .prompt-card {
+            background-color: #161B22;
+            border-left: 4px solid #238636;
+        }
+        .progress-bar-fill {
+            transition: width 0.5s ease-in-out;
+        }
+        .modal-backdrop {
+            background-color: rgba(0,0,0,0.7);
+        }
+        /* Rich text editor styles */
+        .rich-text-editor {
+            min-height: 150px;
+            overflow-y: auto;
+        }
+        .rich-text-editor table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0;
+        }
+        .rich-text-editor th, .rich-text-editor td {
+            border: 1px solid #484f58;
+            padding: 8px;
+            text-align: left;
+        }
+        .rich-text-editor th {
+            background-color: #161b22;
+        }
+        .rich-text-editor ul, .rich-text-editor ol {
+            padding-left: 20px;
+            margin: 0.5rem 0;
+        }
+        .rich-text-editor li {
+            margin-bottom: 0.25rem;
+        }
+        .rich-text-editor strong {
+            color: #58a6ff;
+        }
+        .rich-text-editor em {
+            font-style: italic;
+            color: #a5d6ff;
+        }
+        /* Scrollbar styles for a more modern look */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0d1117;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #30363d;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #484f58;
+        }
+    </style>
+</head>
+<body class="min-h-screen antialiased">
+    <!-- Background Gradient Shapes -->
+    <div class="absolute top-0 left-0 w-full h-full overflow-hidden z-0">
+        <div class="absolute -top-1/4 -left-1/4 w-1/2 h-1/2 bg-green-500/10 rounded-full filter blur-3xl animate-pulse"></div>
+        <div class="absolute -bottom-1/4 -right-1/4 w-1/2 h-1/2 bg-blue-500/10 rounded-full filter blur-3xl animate-pulse delay-1000"></div>
+    </div>
+
+    <div class="relative z-10 container mx-auto p-4 md:p-8">
+        <header class="text-center mb-8">
+            <h1 class="text-4xl md:text-5xl font-bold text-white mb-2">Asistente de Proyecto Final</h1>
+            <p class="text-lg text-gray-400">Transforma tu idea en un proyecto de impacto con IA</p>
+        </header>
+
+        <!-- Progress Bar -->
+        <div class="w-full bg-gray-700 rounded-full h-2.5 mb-8">
+            <div id="progress-bar" class="bg-green-600 h-2.5 rounded-full progress-bar-fill" style="width: 0%"></div>
+        </div>
+
+        <main id="app-container">
+            <!-- Steps will be injected here by JavaScript -->
+        </main>
+
+        <!-- Navigation -->
+        <div id="navigation-controls" class="flex justify-between mt-8">
+            <button id="prev-btn" class="btn-secondary font-semibold py-2 px-6 rounded-lg invisible">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block mr-2"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+                Anterior
+            </button>
+            <button id="next-btn" class="btn-primary font-bold py-2 px-6 rounded-lg">
+                Siguiente
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block ml-2"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+            </button>
+        </div>
+    </div>
+
+    <!-- Modal for clarifying questions -->
+    <div id="clarifying-modal" class="fixed inset-0 z-50 items-center justify-center hidden modal-backdrop">
+        <div class="glass-card rounded-lg shadow-xl p-6 w-11/12 md:w-1/2 lg:w-1/3">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-2xl font-bold" id="modal-title">¡Perfeccionemos tu idea!</h3>
+                <button id="modal-ai-helper-btn" class="btn-secondary text-sm font-semibold py-2 px-4 rounded-lg flex items-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mr-2"><path d="M12 8V4H8"/><rect x="4" y="12" width="16" height="8" rx="2"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="M17 12v-2a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><path d="M7 12v-2a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                    Ayuda de IA
+                </button>
+            </div>
+            <p class="text-gray-400 mb-6" id="modal-description">Responde estas preguntas para crear un prompt más poderoso y preciso.</p>
+            <div id="modal-questions-container" class="space-y-4">
+                <!-- Questions will be injected here -->
+            </div>
+            <div class="mt-6 flex justify-end space-x-4">
+                <button id="modal-cancel" class="btn-secondary py-2 px-4 rounded-lg">Cancelar</button>
+                <button id="modal-submit" class="btn-primary py-2 px-4 rounded-lg">Generar Prompt</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Confirmation Modal for Examples -->
+    <div id="confirmation-modal" class="fixed inset-0 z-50 items-center justify-center hidden modal-backdrop">
+        <div class="glass-card rounded-lg shadow-xl p-6 w-11/12 md:w-1/2 lg:w-1/3">
+            <h3 class="text-2xl font-bold mb-4">Usar Ejemplo de IA</h3>
+            <p class="text-gray-400 mb-6">Estás a punto de rellenar esta sección con un ejemplo generado por IA. <strong>Tu contenido actual será reemplazado.</strong> ¿Deseas continuar?</p>
+            <div class="mt-6 flex justify-end space-x-4">
+                <button id="confirmation-cancel" class="btn-secondary py-2 px-4 rounded-lg">Cancelar</button>
+                <button id="confirmation-submit" class="btn-primary py-2 px-4 rounded-lg">Continuar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Alert Modal -->
+    <div id="alert-modal" class="fixed inset-0 z-50 items-center justify-center hidden modal-backdrop">
+        <div class="glass-card rounded-lg shadow-xl p-6 w-11/12 md:w-1/2 lg:w-1/3">
+            <h3 class="text-2xl font-bold mb-4 text-yellow-400">Atención</h3>
+            <p id="alert-message" class="text-gray-400 mb-6"></p>
+            <div class="mt-6 flex justify-end">
+                <button id="alert-ok" class="btn-primary py-2 px-6 rounded-lg">Entendido</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 bg-green-600 text-white py-2 px-4 rounded-lg shadow-lg transform translate-y-20 opacity-0 transition-all duration-300">
+        <p>¡Prompt copiado al portapapeles!</p>
+    </div>
+
+    <script>
+        // Use jsPDF from the global window object
+        const { jsPDF } = window.jspdf;
+
+        const projectData = {};
+        let currentStep = 0;
+
+        const steps = [
+            {
+                id: 'welcome',
+                title: '¡Bienvenido, Campista!',
+                explanation: `
+                    <p class="mb-4">Esta aplicación es tu aliada para construir el <strong>Proyecto Final</strong> del Diplomado. Juntos, vamos a aplicar todo lo aprendido sobre Gestión de Proyectos para estructurar una solución innovadora que utilice <strong>Inteligencia Artificial</strong>.</p>
+                    <p class="mb-4">El objetivo es simple: transformar una necesidad de tu entorno en un proyecto tecnológico con impacto real aquí en Colombia, especialmente en Boyacá y Cundinamarca.</p>
+                    <h4 class="font-semibold text-lg text-green-400 mb-2">¿Cómo funciona?</h4>
+                    <ul class="list-disc list-inside space-y-2 mb-4">
+                        <li>Te guiaré por cada sección del documento 'Proyecto Final'.</li>
+                        <li>Explicaré los conceptos clave de cada etapa.</li>
+                        <li>Tú me darás tu idea inicial para esa sección.</li>
+                        <li>Juntos, la perfeccionaremos y construiremos un <strong>prompt</strong> detallado para que una IA te ayude a redactar el contenido.</li>
+                    </ul>
+                    <h4 class="font-semibold text-lg text-green-400 mb-2">Ejemplos de Proyectos:</h4>
+                    <div class="p-4 border border-dashed border-gray-600 rounded-lg">
+                        <p class="mb-2"><strong>Para Primaria:</strong> Crear una actividad de gamificación con IA para enseñar ciencias naturales a niños de 3ro, midiendo su conocimiento antes y después para ver el impacto.</p>
+                        <p><strong>Para Bachillerato:</strong> Programar una feria de ciencia donde estudiantes de 10º muestren recursos educativos creados con IA y expliquen su impacto en la comunidad.</p>
+                    </div>
+                `,
+                interactive: false
+            },
+            {
+                id: 'datos-personales',
+                title: '¡Empecemos por ti!',
+                explanation: `
+                    <p class="mb-4">Para personalizar tu Ficha Técnica de Proyecto, por favor ingresa tus datos. Esta información aparecerá en la portada de tu documento final.</p>
+                `,
+                interactive: true,
+                fields: [
+                    { id: 'nombre', label: 'Nombre Completo del Estudiante', wordLimit: 15 },
+                    { id: 'rol', label: 'Rol Actual (Ej: Docente de Primaria, Estudiante Universitario)', wordLimit: 15 }
+                ],
+                exampleData: {
+                    nombre: 'Ana María Rodríguez',
+                    rol: 'Docente de Primaria'
+                }
+            },
+            {
+                id: 'contexto-problema',
+                title: '1. Identificación del Contexto y Problema',
+                explanation: `
+                    <p class="mb-4">Todo gran proyecto nace de una necesidad real. Como vimos en la <strong>Sesión 1</strong>, un proyecto es un "esfuerzo temporal para crear un producto, servicio o resultado único". Aquí definimos el 'porqué' de nuestro esfuerzo.</p>
+                    <h4 class="font-semibold text-lg text-green-400 mb-2">Tu Misión:</h4>
+                    <ul class="list-disc list-inside space-y-2">
+                        <li><strong>Describe tu entorno:</strong> ¿Dónde surge la idea? ¿Es un colegio, una universidad, tu comunidad, un negocio? Describe sus características principales. (Máx. 150 palabras)</li>
+                        <li><strong>Identifica el problema:</strong> ¿Qué desafío o necesidad específica has observado? Sé lo más concreto posible. (Máx. 100 palabras)</li>
+                        <li><strong>Impacto del problema:</strong> ¿A quiénes afecta y de qué manera? ¿Qué consecuencias negativas tiene? (Máx. 50 palabras)</li>
+                    </ul>
+                `,
+                interactive: true,
+                fields: [
+                    { id: 'contexto', label: 'Describe tu entorno (comunidad, sector, industria)', wordLimit: 150 },
+                    { id: 'problema', label: 'Identifica un problema o necesidad específica', wordLimit: 100 },
+                    { id: 'impacto', label: 'Describe el impacto del problema', wordLimit: 50 }
+                ],
+                promptBuilder: (data) => {
+                    return `Actúa como un consultor en innovación y gestión de proyectos. Con base en la siguiente información, redacta las tres partes de la sección "Identificación del Contexto y Problema" para un proyecto final, respetando estrictamente los límites de palabras.\n\n1.  **Contexto (${data.contexto.wordLimit} palabras máx.):** El proyecto se desarrolla en el siguiente entorno: ${data.contexto.value}. Considera las características de la población y el sector mencionado: ${data.q1}.\n\n2.  **Problema Específico (${data.problema.wordLimit} palabras máx.):** El desafío principal es: ${data.problema.value}. El problema se manifiesta principalmente a través de: ${data.q2}.\n\n3.  **Impacto del Problema (${data.impacto.wordLimit} palabras máx.):** Este problema afecta a: ${data.impacto.value}, causando las siguientes consecuencias negativas: ${data.q3}.`
+                },
+                questions: [
+                    { id: 'q1', text: '¿Cuáles son las 2 o 3 características más importantes de la población o el sector en tu contexto?' },
+                    { id: 'q2', text: '¿Cuál es la frustración o dificultad más grande que causa este problema en el día a día?' },
+                    { id: 'q3', text: 'Si el problema no se resuelve, ¿cuál sería la peor consecuencia a largo plazo?' }
+                ],
+                exampleData: {
+                    contexto: 'El proyecto se desarrolla en una escuela primaria pública en Boyacá, específicamente en el grado tercero. La institución cuenta con recursos tecnológicos limitados (una sala de computadores compartida) y los docentes, aunque dedicados, tienen poca experiencia integrando herramientas digitales avanzadas en sus planes de estudio. Los estudiantes muestran un gran interés por los juegos y la tecnología, pero el enfoque pedagógico sigue siendo mayoritariamente tradicional, basado en libros de texto y clases expositivas.',
+                    problema: 'Los estudiantes de tercero de primaria presentan bajos niveles de retención de conceptos clave en la asignatura de Ciencias Naturales, especialmente en temas como el ciclo del agua y los ecosistemas. Las clases tradicionales no logran captar completamente su atención, lo que resulta en un aprendizaje superficial y una falta de motivación para explorar la ciencia por su cuenta. Los métodos de evaluación actuales, como los exámenes escritos, no miden eficazmente la aplicación práctica del conocimiento.',
+                    impacto: 'Esta falta de engagement afecta negativamente el rendimiento académico a largo plazo en el área de ciencias. Los estudiantes pierden la curiosidad innata por el mundo natural, asociando el aprendizaje con una actividad pasiva y aburrida.'
+                },
+                questionsExampleData: {
+                    q1: '1. Recursos tecnológicos limitados. 2. Enfoque pedagógico tradicional. 3. Estudiantes interesados en la tecnología.',
+                    q2: 'La falta de engagement y la dificultad para retener conceptos complejos de ciencias.',
+                    q3: 'Una apatía generalizada hacia las materias STEM (Ciencia, Tecnología, Ingeniería y Matemáticas) en su educación futura.'
+                },
+                reviewExampleContent: `<p>El proyecto se desarrolla en una escuela primaria pública en Boyacá, específicamente en el grado tercero. La institución cuenta con recursos tecnológicos limitados (una sala de computadores compartida) y los docentes, aunque dedicados, tienen poca experiencia integrando herramientas digitales avanzadas en sus planes de estudio. Los estudiantes muestran un gran interés por los juegos y la tecnología, pero el enfoque pedagógico sigue siendo mayoritariamente tradicional, basado en libros de texto y clases expositivas.</p><p>Los estudiantes de tercero de primaria presentan bajos niveles de retención de conceptos clave en la asignatura de Ciencias Naturales, especialmente en temas como el ciclo del agua y los ecosistemas. Las clases tradicionales no logran captar completamente su atención, lo que resulta en un aprendizaje superficial y una falta de motivación para explorar la ciencia por su cuenta. Los métodos de evaluación actuales, como los exámenes escritos, no miden eficazmente la aplicación práctica del conocimiento.</p><p>Esta falta de engagement afecta negativamente el rendimiento académico a largo plazo en el área de ciencias. Los estudiantes pierden la curiosidad innata por el mundo natural, asociando el aprendizaje con una actividad pasiva y aburrida.</p>`
+            },
+            {
+                id: 'solucion-propuesta',
+                title: '2. Solución Propuesta',
+                explanation: `
+                    <p class="mb-4">Ahora que entendemos el problema, es hora de plantear la solución. Como aprendimos en la <strong>Sesión 2</strong> sobre planificación, aquí definimos los <strong>objetivos y el alcance</strong> inicial de nuestro proyecto.</p>
+                    <h4 class="font-semibold text-lg text-green-400 mb-2">Tu Misión:</h4>
+                     <ul class="list-disc list-inside space-y-2">
+                        <li><strong>Idea general del proyecto:</strong> Describe a grandes rasgos la solución tecnológica que propones. Pensa en qué es y qué hace. Recuerda, debe involucrar IA. (Máx. 100 palabras)</li>
+                        <li><strong>Área de conocimiento:</strong> La IA será nuestra herramienta principal, pero ¿se combinará con otras tecnologías como Análisis de Datos o Programación?</li>
+                    </ul>
+                `,
+                interactive: true,
+                fields: [
+                    { id: 'idea', label: 'Describe la idea general de tu proyecto con IA', wordLimit: 100 }
+                ],
+                 promptBuilder: (data) => {
+                    return `Actúa como un estratega de tecnología. Redacta la sección "Solución Propuesta" para un proyecto (máximo 100 palabras). \n\nLa idea central es: ${data.idea.value}. \n\nEl principal beneficio que busca ofrecer esta solución es: ${data.q1}. \n\nLa tecnología de IA se utilizará específicamente para: ${data.q2}. \n\nAsegúrate de que la descripción sea clara, concisa y destaque el componente de inteligencia artificial como el núcleo de la solución.`
+                },
+                questions: [
+                    { id: 'q1', text: '¿Cuál es el principal beneficio que tu solución le dará a los afectados por el problema?' },
+                    { id: 'q2', text: '¿Para qué tarea específica usarás la IA? (Ej: para personalizar contenido, para analizar datos, para predecir resultados, etc.)' }
+                ],
+                exampleData: {
+                    idea: "Se propone desarrollar una aplicación web de gamificación llamada 'Ciencia Aventura' para estudiantes de tercero de primaria. La plataforma utilizará IA para adaptar dinámicamente los desafíos y preguntas sobre Ciencias Naturales al nivel de conocimiento de cada estudiante. A través de un sistema de puntos, medallas y una narrativa de exploración, se busca transformar el aprendizaje en un juego interactivo y personalizado, reforzando los temas vistos en clase de una manera divertida y efectiva."
+                },
+                questionsExampleData: {
+                    q1: 'Aumentar la motivación y la retención de conocimientos en ciencias.',
+                    q2: 'Para personalizar la dificultad de los desafíos en tiempo real para cada estudiante.'
+                },
+                reviewExampleContent: `<p>Se propone desarrollar una aplicación web de gamificación llamada 'Ciencia Aventura' para estudiantes de tercero de primaria. La plataforma utilizará IA para adaptar dinámicamente los desafíos y preguntas sobre Ciencias Naturales al nivel de conocimiento de cada estudiante. A través de un sistema de puntos, medallas y una narrativa de exploración, se busca transformar el aprendizaje en un juego interactivo y personalizado, reforzando los temas vistos en clase de una manera divertida y efectiva.</p>`
+            },
+            {
+                id: 'detalles-solucion',
+                title: '3. Detalles de la Solución',
+                explanation: `
+                    <p class="mb-4">Es momento de profundizar. Aquí detallamos el 'cómo' de nuestra solución, desglosando el trabajo como lo haríamos en una <strong>Estructura de Desglose del Trabajo (EDT)</strong> de la <strong>Sesión 2</strong>.</p>
+                    <h4 class="font-semibold text-lg text-green-400 mb-2">Tu Misión:</h4>
+                     <ul class="list-disc list-inside space-y-2">
+                        <li><strong>Descripción técnica inicial:</strong> Explica brevemente cómo funcionará. ¿Qué datos usará la IA? ¿Qué proceso seguirá? (Máx. 100 palabras)</li>
+                        <li><strong>Beneficiarios:</strong> ¿Quiénes usarán o se beneficiarán directamente de tu solución? (Máx. 50 palabras)</li>
+                        <li><strong>Innovación:</strong> ¿Qué hace a tu idea diferente o mejor que lo que ya existe? (Máx. 50 palabras)</li>
+                    </ul>
+                `,
+                interactive: true,
+                fields: [
+                    { id: 'desc-tecnica', label: 'Explica cómo funcionará tu solución', wordLimit: 100 },
+                    { id: 'beneficiarios', label: '¿Quiénes son los beneficiarios directos?', wordLimit: 50 },
+                    { id: 'innovacion', label: '¿Qué hace que tu idea sea innovadora?', wordLimit: 50 }
+                ],
+                promptBuilder: (data) => {
+                    return `Actúa como un arquitecto de soluciones de IA. Redacta la sección "Detalles de la Solución" dividida en tres partes, respetando los límites de palabras.\n\n1.  **Descripción Técnica (${data['desc-tecnica'].wordLimit} máx.):** El funcionamiento es: ${data['desc-tecnica'].value}. El proceso de IA, paso a paso, sería: ${data.q1}.\n\n2.  **Beneficiarios (${data.beneficiarios.wordLimit} máx.):** Los principales beneficiarios son: ${data.beneficiarios.value}. El beneficio más directo que recibirán es: ${data.q2}.\n\n3.  **Innovación (${data.innovacion.wordLimit} máx.):** La innovación principal es: ${data.innovacion.value}. Esto se diferencia de otras soluciones existentes porque: ${data.q3}.`
+                },
+                questions: [
+                    { id: 'q1', text: 'Describe en 3 pasos simples lo que hará la IA (Ej: 1. Recibe datos, 2. Los procesa, 3. Entrega un resultado).' },
+                    { id: 'q2', text: '¿Qué tarea o problema le solucionarás directamente a los beneficiarios?' },
+                    { id: 'q3', text: 'Si comparas tu idea con otra, ¿cuál es tu "ingrediente secreto"?' }
+                ],
+                exampleData: {
+                    'desc-tecnica': "La aplicación web funcionará sobre un backend que aloja un modelo de IA. 1) El sistema registrará las respuestas de cada estudiante a los quizzes y desafíos. 2) La IA analizará estos datos en tiempo real para identificar fortalezas y debilidades. 3) Basado en este análisis, el sistema seleccionará y presentará nuevas preguntas o minijuegos con el nivel de dificultad adecuado para ese estudiante, creando una ruta de aprendizaje 100% personalizada. Los docentes tendrán un panel para ver el progreso general e individual.",
+                    beneficiarios: "Los principales beneficiarios son los estudiantes de tercero de primaria, quienes obtendrán una forma más atractiva de aprender. También se benefician los docentes, al recibir una herramienta para reforzar temas y obtener datos precisos sobre el progreso de sus alumnos.",
+                    innovacion: "A diferencia de las apps educativas estáticas, la innovación clave es el motor de IA adaptativa. No es un juego 'talla única', sino una experiencia que evoluciona con cada estudiante, asegurando que no se aburra por ser muy fácil ni se frustre por ser muy difícil."
+                },
+                questionsExampleData: {
+                    q1: '1. Registra respuestas. 2. Analiza el rendimiento. 3. Adapta el siguiente desafío.',
+                    q2: 'Les dará una herramienta divertida para aprender a su propio ritmo.',
+                    q3: 'La personalización en tiempo real. La mayoría de juegos educativos tienen una dificultad fija.'
+                },
+                reviewExampleContent: `<p><strong>Descripción Técnica:</strong> La aplicación web funcionará sobre un backend que aloja un modelo de IA. 1) El sistema registrará las respuestas de cada estudiante a los quizzes y desafíos. 2) La IA analizará estos datos en tiempo real para identificar fortalezas y debilidades. 3) Basado en este análisis, el sistema seleccionará y presentará nuevas preguntas o minijuegos con el nivel de dificultad adecuado para ese estudiante, creando una ruta de aprendizaje 100% personalizada. Los docentes tendrán un panel para ver el progreso general e individual.</p><p><strong>Beneficiarios:</strong> Los principales beneficiarios son los estudiantes de tercero de primaria, quienes obtendrán una forma más atractiva de aprender. También se benefician los docentes, al recibir una herramienta para reforzar temas y obtener datos precisos sobre el progreso de sus alumnos.</p><p><strong>Innovación:</strong> A diferencia de las apps educativas estáticas, la innovación clave es el motor de IA adaptativa. No es un juego 'talla única', sino una experiencia que evoluciona con cada estudiante, asegurando que no se aburra por ser muy fácil ni se frustre por ser muy difícil.</p>`
+            },
+            {
+                id: 'viabilidad-recursos',
+                title: '4. Viabilidad y Recursos',
+                explanation: `
+                    <p class="mb-4">Un proyecto exitoso es un proyecto realista. Basado en las <strong>Sesiones 4 y 5</strong> de gestión financiera y de recursos, aquí analizamos qué necesitamos y qué obstáculos podríamos encontrar. Es la base de nuestro presupuesto y plan de riesgos.</p>
+                    <h4 class="font-semibold text-lg text-green-400 mb-2">Tu Misión:</h4>
+                     <ul class="list-disc list-inside space-y-2">
+                        <li><strong>Recursos necesarios:</strong> ¿Qué herramientas, datos, conocimientos o infraestructura necesitas para crear tu solución? (Máx. 200 palabras)</li>
+                        <li><strong>Dificultades esperadas:</strong> ¿Qué retos o problemas podrías enfrentar en el camino? (Ej: falta de datos, poco presupuesto, etc.). (Máx. 50 palabras)</li>
+                    </ul>
+                `,
+                interactive: true,
+                 fields: [
+                    { id: 'recursos', label: '¿Qué recursos (herramientas, datos, conocimientos) necesitas?', wordLimit: 200 },
+                    { id: 'dificultades', label: '¿Qué dificultades o retos esperas enfrentar?', wordLimit: 50 }
+                ],
+                promptBuilder: (data) => {
+                    return `Actúa como un director de proyectos (Project Manager). Redacta la sección "Viabilidad y Recursos" en dos partes, respetando los límites de palabras.\n\n1.  **Recursos Necesarios (${data.recursos.wordLimit} máx.):** La lista de recursos clave es: ${data.recursos.value}. El recurso más crítico y difícil de conseguir probablemente sea: ${data.q1}. Para el equipo, se necesitarán los siguientes perfiles o conocimientos: ${data.q2}.\n\n2.  **Dificultades Esperadas (${data.dificultades.wordLimit} máx.):** Los principales retos son: ${data.dificultades.value}. Para superar el reto más importante, se podría plantear la siguiente estrategia: ${data.q3}.`
+                },
+                questions: [
+                    { id: 'q1', text: 'De todo lo que necesitas, ¿qué es lo más crítico o difícil de conseguir?' },
+                    { id: 'q2', text: '¿Qué tipo de personas o habilidades necesitas en tu equipo (ej: un programador, un experto en el tema, un diseñador)?' },
+                    { id: 'q3', text: 'Para el principal reto que mencionaste, ¿cuál sería un primer paso para superarlo?' }
+                ],
+                exampleData: {
+                    recursos: "Se necesita un desarrollador web con conocimientos en JavaScript y un framework como React o Vue. Se requiere acceso a una API de IA para procesamiento de lenguaje natural o un modelo de aprendizaje adaptativo (ej. TensorFlow.js). Se necesita un diseñador UX/UI para crear los elementos gráficos del juego. Es fundamental contar con la colaboración de un docente de primaria para validar el contenido pedagógico de los quizzes y la pertinencia de los temas. Finalmente, se requiere un servicio de hosting en la nube para alojar la aplicación.",
+                    dificultades: "El principal reto será obtener un set de preguntas y contenidos de Ciencias Naturales lo suficientemente amplio y bien estructurado para alimentar a la IA. Otro desafío es asegurar que la interfaz sea intuitiva y atractiva para niños de 8-9 años."
+                },
+                questionsExampleData: {
+                    q1: 'La colaboración de un docente de primaria para crear y validar el contenido pedagógico.',
+                    q2: 'Un desarrollador web, un diseñador de interfaces y un pedagogo/docente.',
+                    q3: 'Crear una alianza con la escuela para que un docente dedique unas horas a la semana al proyecto.'
+                },
+                reviewExampleContent: `<p><strong>Recursos Necesarios:</strong> Se necesita un desarrollador web con conocimientos en JavaScript y un framework como React o Vue. Se requiere acceso a una API de IA para procesamiento de lenguaje natural o un modelo de aprendizaje adaptativo (ej. TensorFlow.js). Se necesita un diseñador UX/UI para crear los elementos gráficos del juego. Es fundamental contar con la colaboración de un docente de primaria para validar el contenido pedagógico de los quizzes y la pertinencia de los temas. Finalmente, se requiere un servicio de hosting en la nube para alojar la aplicación.</p><p><strong>Dificultades Esperadas:</strong> El principal reto será obtener un set de preguntas y contenidos de Ciencias Naturales lo suficientemente amplio y bien estructurado para alimentar a la IA. Otro desafío es asegurar que la interfaz sea intuitiva y atractiva para niños de 8-9 años.</p>`
+            },
+            {
+                id: 'plan-implementacion',
+                title: '5. Plan de Implementación',
+                explanation: `
+                    <p class="mb-4">Este es el corazón de la gestión de proyectos. Como vimos en las <strong>Sesiones 2 y 3</strong>, un buen <strong>cronograma</strong> y unos <strong>indicadores de éxito (KPIs)</strong> claros son vitales. Aquí trazamos nuestra hoja de ruta.</p>
+                    <h4 class="font-semibold text-lg text-green-400 mb-2">Tu Misión:</h4>
+                    <p>Define al menos 3 fases o etapas para desarrollar tu proyecto. Para cada una, describe:</p>
+                     <ul class="list-disc list-inside space-y-2">
+                        <li><strong>Fase:</strong> Un nombre claro (Ej: Investigación, Diseño del Prototipo, Pruebas con Usuarios).</li>
+                        <li><strong>Descripción:</strong> ¿Qué harás en esta etapa?</li>
+                        <li><strong>Plazo:</strong> Un tiempo estimado (Ej: 2 semanas, 1 mes).</li>
+                        <li><strong>Indicador de éxito:</strong> ¿Cómo sabrás que la fase fue exitosa? (Ej: Encuestas completadas, prototipo funcional, 80% de feedback positivo).</li>
+                    </ul>
+                `,
+                interactive: true,
+                fields: [
+                     { id: 'fases', label: 'Describe las fases, plazos e indicadores de tu proyecto', isTextArea: true, wordLimit: 300 }
+                ],
+                promptBuilder: (data) => {
+                    return `Actúa como un Project Manager certificado (PMP). Con la siguiente descripción, crea una tabla de "Plan de Implementación" con 4 columnas: Fase, Descripción de la fase, Plazo, e Indicador de éxito. \n\nLa idea general de las fases es: ${data.fases.value}. \n\nEl proyecto debe empezar con una fase de '${data.q1}' y terminar con una fase de '${data.q2}'. El resultado más importante a lograr en todo el proyecto es '${data.q3}'. \n\nAsegúrate de que las fases sean lógicas, los plazos razonables y los indicadores de éxito sean medibles y específicos (SMART). El formato debe ser una tabla clara.`
+                },
+                questions: [
+                    { id: 'q1', text: '¿Con qué actividad o tarea INDISPENSABLE debe empezar tu proyecto?' },
+                    { id: 'q2', text: '¿Cuál sería el último paso o entrega antes de decir "el proyecto terminó"?' },
+                    { id: 'q3', text: '¿Cuál es el resultado MÁS IMPORTANTE que quieres lograr con todo el proyecto?' }
+                ],
+                exampleData: {
+                    fases: "Fase 1: Investigación y Diseño (3 semanas). Descripción: Recopilar el contenido curricular de Ciencias Naturales para 3ro, diseñar la interfaz y la experiencia de juego. Indicador: Contenido validado por un docente y prototipos de diseño aprobados.\nFase 2: Desarrollo del Prototipo (4 semanas). Descripción: Programar la funcionalidad básica de la aplicación y el sistema de quizzes, sin la IA adaptativa. Indicador: Prototipo funcional con al menos 2 módulos temáticos.\nFase 3: Integración de IA y Pruebas (4 semanas). Descripción: Conectar el motor de IA para personalizar los quizzes y realizar pruebas con un grupo piloto de estudiantes. Indicador: La IA adapta la dificultad en un 90% de los casos. Feedback positivo del 80% de los estudiantes."
+                },
+                questionsExampleData: {
+                    q1: 'Investigación y validación del contenido pedagógico.',
+                    q2: 'La prueba piloto con estudiantes y la entrega del informe de resultados.',
+                    q3: 'Un prototipo funcional que demuestre que el aprendizaje adaptativo mejora la retención.'
+                },
+                reviewExampleContent: `<table><thead><tr><th>Fase</th><th>Descripción</th><th>Plazo</th><th>Indicador de éxito</th></tr></thead><tbody><tr><td>Investigación y Diseño</td><td>Recopilar el contenido curricular de Ciencias Naturales para 3ro, diseñar la interfaz y la experiencia de juego.</td><td>3 semanas</td><td>Contenido validado por un docente y prototipos de diseño aprobados.</td></tr><tr><td>Desarrollo del Prototipo</td><td>Programar la funcionalidad básica de la aplicación y el sistema de quizzes, sin la IA adaptativa.</td><td>4 semanas</td><td>Prototipo funcional con al menos 2 módulos temáticos.</td></tr><tr><td>Integración de IA y Pruebas</td><td>Conectar el motor de IA para personalizar los quizzes y realizar pruebas con un grupo piloto de estudiantes.</td><td>4 semanas</td><td>La IA adapta la dificultad en un 90% de los casos. Feedback positivo del 80% de los estudiantes.</td></tr></tbody></table>`
+            },
+            {
+                id: 'impacto-potencial',
+                title: '6. Impacto Potencial',
+                explanation: `
+                    <p class="mb-4">Un proyecto no termina con la entrega. Su verdadero valor está en el cambio que genera. Aquí medimos el éxito más allá de los KPIs, pensando en los <strong>resultados</strong> y la <strong>sostenibilidad</strong>, conceptos clave en la fase de Cierre de un proyecto.</p>
+                    <h4 class="font-semibold text-lg text-green-400 mb-2">Tu Misión:</h4>
+                     <ul class="list-disc list-inside space-y-2">
+                        <li><strong>Resultados esperados:</strong> ¿Qué cambios positivos y medibles traerá tu proyecto una vez implementado? (Máx. 100 palabras)</li>
+                        <li><strong>Escalabilidad:</strong> ¿Esta solución podría crecer o aplicarse en otros lugares o con otras personas? ¿Cómo? (Máx. 50 palabras)</li>
+                    </ul>
+                `,
+                interactive: true,
+                fields: [
+                    { id: 'resultados', label: '¿Qué cambios positivos y medibles esperas lograr?', wordLimit: 100 },
+                    { id: 'escalabilidad', label: '¿Cómo podría crecer o replicarse tu proyecto?', wordLimit: 50 }
+                ],
+                promptBuilder: (data) => {
+                    return `Actúa como un analista de impacto social y de negocio. Redacta la sección "Impacto Potencial" en dos párrafos, respetando los límites de palabras.\n\n1.  **Resultados Esperados (${data.resultados.wordLimit} máx.):** Los resultados positivos que se esperan son: ${data.resultados.value}. El cambio más significativo que se busca en la vida de los beneficiarios es: ${data.q1}.\n\n2.  **Escalabilidad (${data.escalabilidad.wordLimit} máx.):** La idea puede escalar de la siguiente manera: ${data.escalabilidad.value}. El primer paso para que este proyecto crezca a otra región o sector sería: ${data.q2}.`
+                },
+                questions: [
+                    { id: 'q1', text: 'Si tuvieras que resumir en una frase el principal cambio positivo que tu proyecto traerá, ¿cuál sería?' },
+                    { id: 'q2', text: 'Si quisieras llevar tu proyecto a otra ciudad o colegio, ¿qué sería lo primero que tendrías que hacer?' }
+                ],
+                exampleData: {
+                    resultados: "Se espera un aumento medible del 20% en las calificaciones de Ciencias Naturales del grupo piloto tras un semestre de uso. Además, se proyecta una mejora del 40% en los indicadores de participación y motivación en clase, medidos a través de encuestas a docentes y estudiantes. El proyecto generará un recurso educativo innovador y reutilizable.",
+                    escalabilidad: "La plataforma puede escalarse fácilmente a otros grados de primaria (4to y 5to) simplemente cargando nuevo contenido curricular. Podría adaptarse a otras asignaturas como matemáticas o historia, y ofrecerse a otras escuelas en la región de Cundinamarca."
+                },
+                questionsExampleData: {
+                    q1: 'Hacer que los niños asocien el aprendizaje de la ciencia con algo divertido y personalizado.',
+                    q2: 'Crear un paquete de contenidos estándar y presentarlo a la secretaría de educación local.'
+                },
+                reviewExampleContent: `<p><strong>Resultados Esperados:</strong> Se espera un aumento medible del 20% en las calificaciones de Ciencias Naturales del grupo piloto tras un semestre de uso. Además, se proyecta una mejora del 40% en los indicadores de participación y motivación en clase, medidos a través de encuestas a docentes y estudiantes. El proyecto generará un recurso educativo innovador y reutilizable.</p><p><strong>Escalabilidad:</strong> La plataforma puede escalarse fácilmente a otros grados de primaria (4to y 5to) simplemente cargando nuevo contenido curricular. Podría adaptarse a otras asignaturas como matemáticas o historia, y ofrecerse a otras escuelas en la región de Cundinamarca.</p>`
+            },
+            {
+                id: 'sintesis-narrativas',
+                title: '7 y 8. Síntesis y Narrativas',
+                explanation: `
+                    <p class="mb-4">Saber comunicar nuestro proyecto es tan importante como hacerlo. Como vimos en la <strong>Sesión 3</strong> sobre <strong>comunicación efectiva</strong>, debemos adaptar nuestro mensaje a la audiencia. Esta es la prueba final.</p>
+                    <h4 class="font-semibold text-lg text-green-400 mb-2">Tu Misión:</h4>
+                     <ul class="list-disc list-inside space-y-2">
+                        <li><strong>Síntesis:</strong> Resume toda tu propuesta en una sola frase potente y clara. Este es tu "elevator pitch". (Máx. 50 palabras)</li>
+                        <li><strong>Narrativas:</strong> Piensa en cómo le "venderías" tu proyecto a tres audiencias clave: clientes, aliados y financiadores. ¿Qué les dirías para convencerlos del valor de tu idea y de tu equipo?</li>
+                    </ul>
+                `,
+                interactive: true,
+                 fields: [
+                    { id: 'sintesis', label: 'Resume tu proyecto en una frase impactante (Elevator Pitch)', wordLimit: 50 },
+                    { id: 'narrativa-clientes', label: '¿Cómo le hablarías a un cliente potencial?', wordLimit: 100 },
+                    { id: 'narrativa-aliados', label: '¿Qué le propondrías a un posible aliado?', wordLimit: 100 },
+                    { id: 'narrativa-financiadores', label: '¿Cómo convencerías a un financiador?', wordLimit: 100 },
+                ],
+                promptBuilder: (data) => {
+                    return `Actúa como un experto en comunicación estratégica y pitching. Redacta las siguientes secciones:\n\n1.  **Síntesis (${data.sintesis.wordLimit} máx.):** Un "elevator pitch" basado en esta idea: ${data.sintesis.value}.\n\n2.  **Narrativas (tabla):** Crea una tabla con 3 filas (Clientes Potenciales, Posibles Aliados, Financiadores) y 2 columnas (Narrativa sobre la innovación, Narrativa sobre el equipo de trabajo). Usa las siguientes ideas base:\n    * **Para Clientes:** ${data['narrativa-clientes'].value}. El principal valor para ellos es ${data.q1}.\n    * **Para Aliados:** ${data['narrativa-aliados'].value}. El tipo de colaboración que se busca es ${data.q2}.\n    * **Para Financiadores:** ${data['narrativa-financiadores'].value}. La confianza en el equipo se basa en ${data.q3}.`
+                },
+                questions: [
+                    { id: 'q1', text: '¿Qué es lo que más le importaría a un usuario o cliente de tu solución?' },
+                    { id: 'q2', text: '¿Qué tipo de ayuda o colaboración necesitarías de otra empresa o institución?' },
+                    { id: 'q3', text: '¿Por qué deberían confiar en ti y en tu equipo para invertir en esta idea?' }
+                ],
+                exampleData: {
+                    sintesis: "Una plataforma web de gamificación con IA que personaliza el aprendizaje de Ciencias Naturales para estudiantes de primaria, transformando la educación en una aventura interactiva y efectiva.",
+                    'narrativa-clientes': "Para los docentes y directivos, 'Ciencia Aventura' no es solo un juego, es una herramienta pedagógica que ataca la falta de interés, da seguimiento personalizado y mejora resultados académicos. Es la forma de llevar la innovación a su salón de clases.",
+                    'narrativa-aliados': "Buscamos colaborar con una editorial educativa para integrar sus contenidos de alta calidad en nuestra plataforma. Juntos, podemos crear una experiencia de aprendizaje digital sin precedentes, combinando su experticia pedagógica con nuestra tecnología adaptativa.",
+                    'narrativa-financiadores': "Invertir en 'Ciencia Aventura' es invertir en el futuro de la educación en Colombia. Nuestro equipo combina experiencia en desarrollo y pedagogía para crear una solución escalable y con un impacto social medible, abordando un problema real en el sistema educativo."
+                },
+                questionsExampleData: {
+                    q1: 'Que sea fácil de usar y que realmente mejore las notas y la participación de los alumnos.',
+                    q2: 'Una colaboración para acceder a contenido educativo validado y de alta calidad.',
+                    q3: 'Porque somos un equipo apasionado que combina habilidades técnicas con un profundo entendimiento del problema educativo que queremos resolver.'
+                },
+                reviewExampleContent: `<p><strong>Síntesis (Elevator Pitch):</strong> Una plataforma web de gamificación con IA que personaliza el aprendizaje de Ciencias Naturales para estudiantes de primaria, transformando la educación en una aventura interactiva y efectiva.</p> <br> <table><thead><tr><th>Audiencia</th><th>Narrativa (Innovación)</th><th>Narrativa (Equipo)</th></tr></thead><tbody><tr><td>Clientes Potenciales</td><td>Para los docentes y directivos, 'Ciencia Aventura' no es solo un juego, es una herramienta pedagógica que ataca la falta de interés, da seguimiento personalizado y mejora resultados académicos. Es la forma de llevar la innovación a su salón de clases.</td><td>Nuestro equipo garantiza que la herramienta es fácil de usar y que realmente mejora las notas y la participación de los alumnos.</td></tr><tr><td>Posibles Aliados</td><td>Buscamos colaborar con una editorial educativa para integrar sus contenidos de alta calidad en nuestra plataforma. Juntos, podemos crear una experiencia de aprendizaje digital sin precedentes, combinando su experticia pedagógica con nuestra tecnología adaptativa.</td><td>Combinamos experiencia en desarrollo y pedagogía para maximizar el valor del contenido de nuestros aliados.</td></tr><tr><td>Financiadores</td><td>Invertir en 'Ciencia Aventura' es invertir en el futuro de la educación en Colombia. Nuestro equipo combina experiencia en desarrollo y pedagogía para crear una solución escalable y con un impacto social medible, abordando un problema real en el sistema educativo.</td><td>Somos un equipo apasionado que combina habilidades técnicas con un profundo entendimiento del problema educativo que queremos resolver.</td></tr></tbody></table>`
+            },
+            {
+                id: 'final-review',
+                title: 'Revisión Final y Generación de Ficha Técnica',
+                explanation: `
+                    <p class="mb-4">¡Excelente trabajo! Has completado todas las secciones de tu proyecto. Este es el momento de revisar todo el contenido que has generado con la ayuda de la IA.</p>
+                    <p class="mb-4">Lee cada sección cuidadosamente. Puedes hacer ajustes finales directamente en los campos de texto a continuación. Cuando todo esté perfecto, haz clic en <strong>"Generar Ficha Técnica en PDF"</strong> para descargar tu proyecto final, listo para ser presentado.</p>
+                    <p class="text-green-400 font-semibold">Este documento es el resultado de tu visión y el poder de la gestión de proyectos. ¡Mucho éxito!</p>
+                `,
+                interactive: false
+            }
+        ];
+
+        function initApp() {
+            const container = document.getElementById('app-container');
+            steps.forEach((step, index) => {
+                // Initialize projectData
+                if (step.interactive) {
+                    projectData[step.id] = {};
+                    step.fields.forEach(field => {
+                        projectData[step.id][field.id] = { value: '', wordLimit: field.wordLimit };
+                    });
+                }
+                
+                let interactiveContent = '';
+                if (step.id === 'final-review') {
+                    interactiveContent = `
+                        <div class="md:w-3/5">
+                            <div class="flex justify-end mb-4">
+                                <button onclick="openConfirmationModal(null, 'fill-review')" class="btn-secondary text-sm font-semibold py-2 px-4 rounded-lg flex items-center">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mr-2"><path d="M12 8V4H8"/><rect x="4" y="12" width="16" height="8" rx="2"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="M17 12v-2a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><path d="M7 12v-2a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                                    Completar con Ejemplo
+                                </button>
+                            </div>
+                            <div id="review-content" class="space-y-6"></div>
+                        </div>`;
+                } else if(step.interactive) {
+                    let promptAndOutputHTML = '';
+                    if (step.promptBuilder) {
+                        promptAndOutputHTML = `
+                            <button onclick="openModal('${step.id}')" class="mt-6 btn-primary font-semibold py-2 px-5 rounded-lg w-full">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block mr-2"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zM5 12h2M17 12h2M12 5v2M12 17v2"></path><circle cx="12" cy="12" r="2"></circle></svg>
+                                Ayúdame a crear el Prompt
+                            </button>
+                            <div id="prompt-container-${step.id}" class="mt-6 hidden">
+                                <h4 class="text-lg font-semibold mb-2 text-green-400">Prompt Generado</h4>
+                                <div class="prompt-card p-4 rounded-lg">
+                                    <pre class="whitespace-pre-wrap text-sm" id="prompt-text-${step.id}"></pre>
+                                    <button onclick="copyPrompt('${step.id}')" class="mt-4 btn-secondary text-sm py-1 px-3 rounded-md">Copiar Prompt</button>
+                                </div>
+                            </div>
+                            <div id="generated-content-container-${step.id}" class="mt-6">
+                                <label for="generated-content-${step.id}" class="block mb-2 text-sm font-medium text-gray-400">Pega aquí el contenido generado por la IA</label>
+                                <div id="generated-content-${step.id}" contenteditable="true" class="input-field w-full p-2.5 rounded-lg rich-text-editor" placeholder="Pega el texto aquí para guardarlo..."></div>
+                            </div>
+                        `;
+                    }
+                    
+                    interactiveContent = `
+                        <div class="md:w-3/5">
+                            <div class="flex justify-between items-center mb-4">
+                                <h3 class="text-2xl font-bold text-white">Tu Idea</h3>
+                                <button onclick="openConfirmationModal('${step.id}')" class="btn-secondary text-sm font-semibold py-2 px-4 rounded-lg flex items-center">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mr-2"><path d="M12 8V4H8"/><rect x="4" y="12" width="16" height="8" rx="2"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="M17 12v-2a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><path d="M7 12v-2a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                                    Ayuda de IA
+                                </button>
+                            </div>
+                            <div class="space-y-4">
+                                ${step.fields.map(field => `
+                                    <div>
+                                        <label for="${field.id}" class="block mb-2 text-sm font-medium text-gray-400">${field.label}</label>
+                                        <textarea id="${field.id}" rows="${field.id === 'nombre' || field.id === 'rol' ? '1' : '4'}" class="input-field w-full p-2.5 rounded-lg" oninput="updateWordCount('${field.id}', ${field.wordLimit})"></textarea>
+                                        <div id="word-count-${field.id}" class="text-right text-sm text-gray-500 mt-1">0 / ${field.wordLimit} palabras</div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                           ${promptAndOutputHTML}
+                        </div>
+                    `;
+                }
+
+                const stepHTML = `
+                    <div id="${step.id}" class="step-container glass-card rounded-xl p-6 md:p-8">
+                        <div class="flex flex-col md:flex-row gap-8">
+                            <div class="md:w-2/5">
+                                <h2 class="text-3xl font-bold mb-4 text-white">${step.title}</h2>
+                                <div class="text-gray-300 space-y-3">${step.explanation}</div>
+                            </div>
+                            ${interactiveContent}
+                        </div>
+                    </div>
+                `;
+                container.innerHTML += stepHTML;
+            });
+            
+            document.getElementById('welcome').classList.add('active');
+            updateNavigation();
+        }
+        
+        function updateWordCount(fieldId, limit) {
+            const textarea = document.getElementById(fieldId);
+            const words = textarea.value.trim().split(/\s+/).filter(Boolean);
+            const count = words.length;
+            const counter = document.getElementById(`word-count-${fieldId}`);
+            counter.textContent = `${count} / ${limit} palabras`;
+            if (count > limit) {
+                counter.classList.add('text-red-500');
+            } else {
+                counter.classList.remove('text-red-500');
+            }
+        }
+
+        function openModal(stepId) {
+            const step = steps.find(s => s.id === stepId);
+            if (!step || !step.questions) return;
+            
+            const modal = document.getElementById('clarifying-modal');
+            const questionsContainer = document.getElementById('modal-questions-container');
+            questionsContainer.innerHTML = '';
+            
+            step.questions.forEach(q => {
+                const qHTML = `
+                    <div>
+                        <label for="modal-${q.id}" class="block text-sm font-medium text-gray-300 mb-1">${q.text}</label>
+                        <input type="text" id="modal-${q.id}" class="input-field w-full p-2 rounded-md text-sm">
+                    </div>
+                `;
+                questionsContainer.innerHTML += qHTML;
+            });
+            
+            const submitBtn = document.getElementById('modal-submit');
+            submitBtn.onclick = () => generatePrompt(stepId);
+
+            const modalAiHelperBtn = document.getElementById('modal-ai-helper-btn');
+            modalAiHelperBtn.onclick = () => openConfirmationModal(stepId, 'modal');
+            
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('clarifying-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+        
+        document.getElementById('modal-cancel').onclick = closeModal;
+
+        function generatePrompt(stepId) {
+            const step = steps.find(s => s.id === stepId);
+            const data = {};
+            
+            step.fields.forEach(field => {
+                data[field.id] = {
+                    value: document.getElementById(field.id).value,
+                    wordLimit: field.wordLimit
+                };
+            });
+            
+            step.questions.forEach(q => {
+                data[q.id] = document.getElementById(`modal-${q.id}`).value;
+            });
+
+            const promptText = step.promptBuilder(data);
+            
+            document.getElementById(`prompt-text-${stepId}`).textContent = promptText;
+            document.getElementById(`prompt-container-${stepId}`).classList.remove('hidden');
+            
+            closeModal();
+        }
+        
+        function copyPrompt(stepId) {
+            const textToCopy = document.getElementById(`prompt-text-${stepId}`).textContent;
+            
+            const textArea = document.createElement("textarea");
+            textArea.value = textToCopy;
+            
+            textArea.style.top = "0";
+            textArea.style.left = "0";
+            textArea.style.position = "fixed";
+            document.body.appendChild(textArea);
+            
+            textArea.focus();
+            textArea.select();
+
+            try {
+                const successful = document.execCommand('copy');
+                if (successful) {
+                    const toast = document.getElementById('toast');
+                    toast.classList.remove('translate-y-20', 'opacity-0');
+                    toast.classList.add('translate-y-0', 'opacity-100');
+                    setTimeout(() => {
+                        toast.classList.add('translate-y-20', 'opacity-0');
+                        toast.classList.remove('translate-y-0', 'opacity-100');
+                    }, 3000);
+                }
+            } catch (err) {
+                console.error('Fallback: Unable to copy', err);
+            }
+
+            document.body.removeChild(textArea);
+        }
+        
+        function navigate(direction) {
+            const activeStep = document.querySelector('.step-container.active');
+            const stepConfig = steps[currentStep];
+            if (stepConfig.interactive) {
+                stepConfig.fields.forEach(field => {
+                    projectData[stepConfig.id][field.id].value = document.getElementById(field.id).value;
+                });
+                const contentDiv = document.getElementById(`generated-content-${stepConfig.id}`);
+                if (contentDiv) {
+                    projectData[stepConfig.id].generatedContent = contentDiv.innerHTML;
+                }
+            }
+            
+            activeStep.classList.remove('active');
+            currentStep += direction;
+
+            const newStep = document.getElementById(steps[currentStep].id);
+            newStep.classList.add('active');
+
+            if (steps[currentStep].id === 'final-review') {
+                populateReview();
+                document.getElementById('next-btn').textContent = 'Generar Ficha Técnica en PDF';
+            } else {
+                 document.getElementById('next-btn').innerHTML = 'Siguiente <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block ml-2"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>';
+            }
+
+            updateNavigation();
+            updateProgressBar();
+        }
+
+        function updateNavigation() {
+            const prevBtn = document.getElementById('prev-btn');
+            const nextBtn = document.getElementById('next-btn');
+            
+            prevBtn.style.visibility = currentStep > 0 ? 'visible' : 'hidden';
+            
+            if (currentStep === steps.length - 1) {
+                nextBtn.onclick = generatePDF;
+            } else {
+                 nextBtn.onclick = () => navigate(1);
+            }
+        }
+        
+        function updateProgressBar() {
+            const progressBar = document.getElementById('progress-bar');
+            const percentage = (currentStep / (steps.length - 1)) * 100;
+            progressBar.style.width = `${percentage}%`;
+        }
+
+        function populateReview() {
+            const reviewContainer = document.getElementById('review-content');
+            reviewContainer.innerHTML = '';
+            steps.forEach(step => {
+                if (step.interactive && projectData[step.id] && step.id !== 'datos-personales') {
+                    const sectionHTML = `
+                        <div class="glass-card rounded-lg p-4">
+                            <h3 class="text-xl font-bold text-green-400 mb-2">${step.title}</h3>
+                            <div id="review-${step.id}" contenteditable="true" class="input-field w-full p-2.5 rounded-lg rich-text-editor">${projectData[step.id].generatedContent || ''}</div>
+                        </div>
+                    `;
+                    reviewContainer.innerHTML += sectionHTML;
+                }
+            });
+        }
+        
+       async function generatePDF() {
+            const nextBtn = document.getElementById('next-btn');
+            nextBtn.disabled = true;
+            nextBtn.innerHTML = `
+                <svg class="animate-spin inline-block -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+                Generando PDF...
+            `;
+
+            if (steps[currentStep].id === 'final-review') {
+                steps.forEach(step => {
+                    if (step.interactive && step.id !== 'datos-personales') {
+                        const reviewEditor = document.getElementById(`review-${step.id}`);
+                        if (reviewEditor) {
+                            projectData[step.id].generatedContent = reviewEditor.innerHTML;
+                        }
+                    }
+                });
+            }
+
+            const studentName = projectData['datos-personales']?.nombre?.value || 'Nombre no especificado';
+            const studentRole = projectData['datos-personales']?.rol?.value || 'Rol no especificado';
+
+            const pdfContainer = document.createElement('div');
+            pdfContainer.style.position = 'absolute';
+            pdfContainer.style.left = '-9999px';
+            const a4WidthMm = 210;
+            const marginMm = 20; 
+            const contentWidthMm = a4WidthMm - marginMm * 2;
+            pdfContainer.style.width = `${contentWidthMm}mm`; // Ancho del contenido, sin padding
+            pdfContainer.style.backgroundColor = 'white';
+            pdfContainer.style.boxSizing = 'border-box';
+            
+            const htmlString = `
+                <!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><style>
+                    body { font-family: 'Helvetica', 'Arial', sans-serif; font-size: 11pt; color: #333; line-height: 1.5; background-color: #ffffff; margin: 0; padding: 1px; } /* Se añade 1px padding para evitar problemas de renderizado de bordes en html2canvas */
+                    h1 { font-size: 24pt; text-align: center; margin: 0 0 10pt 0; font-weight: bold; color: #2c3e50; }
+                    h2 { font-size: 14pt; text-align: center; margin: 0 0 30pt 0; color: #7f8c8d; font-weight: normal; }
+                    h3 { font-size: 16pt; font-weight: bold; margin: 30pt 0 15pt 0; border-bottom: 2px solid #238636; padding-bottom: 8px; color: #2c3e50; page-break-inside: avoid; }
+                    p { margin: 0 0 12pt 0; text-align: justify; word-wrap: break-word; }
+                    table { width: 100%; border-collapse: collapse; font-size: 10pt; margin-top: 15pt; page-break-inside: avoid; }
+                    tr { page-break-inside: avoid; }
+                    th, td { border: 1px solid #bdc3c7; padding: 8px; text-align: left; word-wrap: break-word; }
+                    th { background-color: #ecf0f1; font-weight: bold; color: #34495e; }
+                    ul, ol { padding-left: 25px; margin: 0 0 12pt 0; }
+                    li { margin-bottom: 6pt; text-align: justify; }
+                    strong { font-weight: bold; }
+                    em { font-style: italic; }
+                    .student-info { margin-bottom: 30pt; font-size: 11pt; text-align: center; }
+                    .student-info p { margin: 0 0 5pt 0; text-align: center; }
+                    hr { border: none; border-top: 1px solid #bdc3c7; margin: 30pt 0; }
+                </style></head><body>
+                    <h1>Ficha Técnica del Proyecto Final</h1>
+                    <h2>Talento Tech - MINTIC - 2025</h2>
+                    <div class="student-info">
+                        <p><strong>Estudiante:</strong> ${studentName}</p><p><strong>Rol:</strong> ${studentRole}</p>
+                    </div><hr>
+                    ${steps.map(step => {
+                        if (step.interactive && step.id !== 'datos-personales' && projectData[step.id]) {
+                            const content = DOMPurify.sanitize(projectData[step.id].generatedContent || '<p><em>No hay contenido para esta sección.</em></p>');
+                            return `<h3>${step.title}</h3><div>${content}</div>`;
+                        }
+                        return '';
+                    }).join('')}
+                </body></html>
+            `;
+            
+            pdfContainer.innerHTML = htmlString;
+            document.body.appendChild(pdfContainer);
+
+            try {
+                const canvas = await html2canvas(pdfContainer, { scale: 2, useCORS: true, windowWidth: pdfContainer.scrollWidth, windowHeight: pdfContainer.scrollHeight });
+                const imgData = canvas.toDataURL('image/png');
+                
+                const pdf = new jsPDF('p', 'mm', 'a4');
+                const margin = 20;
+                const headerFooterHeight = 20; 
+                
+                const pdfWidth = pdf.internal.pageSize.getWidth();
+                const pdfHeight = pdf.internal.pageSize.getHeight();
+                
+                const contentWidth = pdfWidth - margin * 2;
+                const contentHeight = pdfHeight - headerFooterHeight * 2;
+
+                const imgProps = pdf.getImageProperties(imgData);
+                const totalImageHeight = (imgProps.height * contentWidth) / imgProps.width;
+                
+                const totalPages = Math.ceil(totalImageHeight / contentHeight);
+                
+                for (let i = 1; i <= totalPages; i++) {
+                    if (i > 1) {
+                        pdf.addPage();
+                    }
+
+                    // --- Crea un área de recorte para el contenido ---
+                    pdf.saveGraphicsState();
+                    pdf.rect(margin, headerFooterHeight, contentWidth, contentHeight).clip();
+                    
+                    // Agrega la porción de la imagen, que será recortada por el área definida
+                    const yOffset = -contentHeight * (i - 1);
+                    pdf.addImage(imgData, 'PNG', margin, yOffset + headerFooterHeight, contentWidth, totalImageHeight);
+                    
+                    // Restaura el estado gráfico para eliminar el recorte
+                    pdf.restoreGraphicsState();
+
+                    // --- Superponer rectángulos blancos para limpiar los márgenes ---
+                    pdf.setFillColor(255, 255, 255); // Color de relleno: blanco
+                    // Rectángulo para el encabezado
+                    pdf.rect(0, 0, pdfWidth, headerFooterHeight, 'F'); // 'F' significa rellenar
+                    // Rectángulo para el pie de página. Se aumenta el solapamiento para cubrir artefactos de texto.
+                    const footerMaskY = pdfHeight - headerFooterHeight - 5; // Empezar 5mm más arriba para un mayor solapamiento
+                    const footerMaskHeight = headerFooterHeight + 5; // Y hacerlo 5mm más alto
+                    pdf.rect(0, footerMaskY, pdfWidth, footerMaskHeight, 'F');
+
+                    // --- Dibuja el encabezado y el pie de página ENCIMA de los rectángulos blancos ---
+                    pdf.setFontSize(9);
+                    pdf.setTextColor('#666666');
+                    // Encabezado
+                    pdf.text('Asistente de Proyecto Final - Talento Tech', margin, 14);
+                    pdf.line(margin, 16, pdfWidth - margin, 16);
+                    // Pie de página
+                    const pageNumText = `Página ${i} de ${totalPages}`;
+                    pdf.text(pageNumText, pdfWidth - margin, pdfHeight - 14, { align: 'right' });
+                    pdf.line(margin, pdfHeight - 16, pdfWidth - margin, pdfHeight - 16);
+                }
+                
+                pdf.save('Ficha_Tecnica_Proyecto_Final.pdf');
+
+            } catch (error) {
+                console.error("Error al generar el PDF:", error);
+                showAlert("Ocurrió un error al generar el PDF. Por favor, inténtalo de nuevo.");
+            } finally {
+                document.body.removeChild(pdfContainer);
+                nextBtn.disabled = false;
+                nextBtn.textContent = 'Generar Ficha Técnica en PDF';
+            }
+        }
+
+
+        function openConfirmationModal(stepId, type = 'main') {
+            const modal = document.getElementById('confirmation-modal');
+            const submitBtn = document.getElementById('confirmation-submit');
+            
+            if (type === 'main') {
+                submitBtn.onclick = () => {
+                    fillWithExample(stepId);
+                    closeConfirmationModal();
+                };
+            } else if (type === 'modal') {
+                 submitBtn.onclick = () => {
+                    fillModalWithExample(stepId);
+                    closeConfirmationModal();
+                };
+            } else if (type === 'fill-review') {
+                const modalTitle = modal.querySelector('h3');
+                const modalText = modal.querySelector('p');
+                modalTitle.textContent = 'Completar Revisión con Ejemplo';
+                modalText.innerHTML = 'Esto llenará todas las secciones de la revisión con datos de ejemplo. <strong>Solo funcionará si todas las secciones están vacías.</strong> ¿Deseas continuar?';
+
+                submitBtn.onclick = () => {
+                    fillReviewWithExamples();
+                    closeConfirmationModal();
+                    // Reset modal text after use
+                    setTimeout(() => {
+                        modalTitle.textContent = 'Usar Ejemplo de IA';
+                        modalText.innerHTML = 'Estás a punto de rellenar esta sección con un ejemplo generado por IA. <strong>Tu contenido actual será reemplazado.</strong> ¿Deseas continuar?';
+                    }, 300);
+                };
+            }
+
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeConfirmationModal() {
+            const modal = document.getElementById('confirmation-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function fillWithExample(stepId) {
+            const step = steps.find(s => s.id === stepId);
+            if (!step || !step.exampleData) return;
+
+            for (const fieldId in step.exampleData) {
+                const textarea = document.getElementById(fieldId);
+                if (textarea) {
+                    textarea.value = step.exampleData[fieldId];
+                    textarea.dispatchEvent(new Event('input'));
+                }
+            }
+        }
+        
+        function fillModalWithExample(stepId) {
+            const step = steps.find(s => s.id === stepId);
+            if (!step || !step.questionsExampleData) return;
+
+            for (const questionId in step.questionsExampleData) {
+                const input = document.getElementById(`modal-${questionId}`);
+                if (input) {
+                    input.value = step.questionsExampleData[questionId];
+                }
+            }
+        }
+        
+        function showAlert(message) {
+            document.getElementById('alert-message').textContent = message;
+            document.getElementById('alert-modal').classList.remove('hidden');
+            document.getElementById('alert-modal').classList.add('flex');
+        }
+
+        function closeAlert() {
+            document.getElementById('alert-modal').classList.add('hidden');
+            document.getElementById('alert-modal').classList.remove('flex');
+        }
+        
+        function fillReviewWithExamples() {
+            let allSectionsEmpty = true;
+            steps.forEach(step => {
+                if (step.interactive && step.id !== 'datos-personales') {
+                    const editor = document.getElementById(`review-${step.id}`);
+                    if (editor && editor.innerText.trim() !== '') {
+                        allSectionsEmpty = false;
+                    }
+                }
+            });
+
+            if (!allSectionsEmpty) {
+                showAlert('Para usar el ejemplo, todas las secciones de la revisión final deben estar completamente vacías.');
+                return;
+            }
+
+            steps.forEach(step => {
+                 if (step.reviewExampleContent) {
+                    const editor = document.getElementById(`review-${step.id}`);
+                    if (editor) {
+                        editor.innerHTML = step.reviewExampleContent;
+                        if (projectData[step.id]) {
+                            projectData[step.id].generatedContent = step.reviewExampleContent;
+                        }
+                    }
+                }
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initApp();
+            document.getElementById('prev-btn').onclick = () => navigate(-1);
+            document.getElementById('next-btn').onclick = () => navigate(1);
+            document.getElementById('confirmation-cancel').onclick = closeConfirmationModal;
+            document.getElementById('alert-ok').onclick = closeAlert;
+        });
+    </script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
